@@ -1,0 +1,116 @@
+name: appcfg
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: string
+        default: "read"
+      apkurl:
+        type: string
+        default: ""
+      apksize:
+        type: string
+        default: ""
+      apkname:
+        description: 'latestName, e.g. 2.8.22'
+        type: string
+        default: ''
+      apksha:
+        type: string
+        default: ""
+      apkurls:
+        type: string
+        default: ""
+      credid:
+        type: string
+        default: ""
+      credprov:
+        type: string
+        default: ""
+      credname:
+        type: string
+        default: ""
+      credsealed:
+        type: string
+        default: ""
+      creddb:
+        type: string
+        default: "main"
+      latest:
+        type: string
+        default: ""
+      minc:
+        type: string
+        default: ""
+      pskey:
+        type: string
+        default: ""
+      psval:
+        type: string
+        default: ""
+      unsetkey:
+        type: string
+        default: ""
+      unsetpath:
+        type: string
+        default: "config/app"
+      dumppath:
+        type: string
+        default: "titles"
+      dumpn:
+        type: string
+        default: "3"
+      delpaths:
+        type: string
+        default: ""
+      eps:
+        description: 'episode ids for epcreate, e.g. s01e001,s01e002'
+        type: string
+        default: ''
+      tid:
+        type: string
+        default: ""
+      vid:
+        type: string
+        default: ""
+      dryrun:
+        type: string
+        default: "0"
+permissions:
+  contents: read
+jobs:
+  cfg:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      APKURL: ${{ inputs.apkurl }}
+      APKSIZE: ${{ inputs.apksize }}
+      APKSHA: ${{ inputs.apksha }}
+      APKNAME: ${{ inputs.apkname }}
+      APKURLS: ${{ inputs.apkurls }}
+      CREDID: ${{ inputs.credid }}
+      CREDPROV: ${{ inputs.credprov }}
+      CREDNAME: ${{ inputs.credname }}
+      CREDSEALED: ${{ inputs.credsealed }}
+      CREDDB: ${{ inputs.creddb }}
+      LATEST: ${{ inputs.latest }}
+      MINC: ${{ inputs.minc }}
+      PSKEY: ${{ inputs.pskey }}
+      PSVAL: ${{ inputs.psval }}
+      UNSETKEY: ${{ inputs.unsetkey }}
+      UNSETPATH: ${{ inputs.unsetpath }}
+      DUMPPATH: ${{ inputs.dumppath }}
+      DUMPN: ${{ inputs.dumpn }}
+      DELPATHS: ${{ inputs.delpaths }}
+      TID: ${{ inputs.tid }}
+      EPS: ${{ inputs.eps }}
+      VID: ${{ inputs.vid }}
+      DRYRUN: ${{ inputs.dryrun }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python3 -m pip install --quiet pyjwt cryptography
+      - run: python3 tools/appcfg.py "${{ inputs.mode }}"
